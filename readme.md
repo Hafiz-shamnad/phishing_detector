@@ -24,8 +24,9 @@ The Phishing Email Detector is an AI-powered tool designed to identify and class
 
 1. Clone the repository: `git clone https://github.com/your-username/phishing-email-detector.git`
 2. Install dependencies: `pip install -r requirements.txt`
-3. Run the Django development server: `python manage.py runserver`
-4. Access the web interface at `http://127.0.0.1:8000/`
+3. For anything beyond local development, set the `DJANGO_SECRET_KEY` environment variable to a long random value.
+4. Run the Django development server: `python manage.py runserver`
+5. Access the web interface at `http://127.0.0.1:8000/`
 
 ## Contributing
 
