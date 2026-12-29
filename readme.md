@@ -1,43 +1,54 @@
 # Phishing Email Detector
 
-## Overview
+Paste an email and a machine learning model tells you whether it looks like phishing. Built with Django and scikit-learn.
 
-The Phishing Email Detector is an AI-powered tool designed to identify and classify phishing emails. With the increasing sophistication of cyber threats, this project aims to provide a reliable solution to safeguard users against phishing attacks.
+![An email marked as phishing](docs/screenshot.png)
 
-## Features
+## Results
 
-- **Email Classification:** Utilizes machine learning algorithms to classify emails as either safe or phishing.
-- **User-Friendly Interface:** Offers an intuitive web interface for users to interact with the AI model easily.
-- **Real-Time Detection:** Provides instant feedback on the legitimacy of received emails, aiding in quick decision-making.
-- **Scalable:** Built with scalability in mind, allowing for seamless integration into existing email systems or standalone usage.
+Tested on 3,727 emails held back from training:
 
-## Technologies Used
+| | Precision | Recall |
+|---|---|---|
+| Phishing | 94.4% | 97.2% |
+| Safe | 98.0% | 96.1% |
 
-- **Python:** Leveraged Python programming language for its versatility and extensive ecosystem of libraries.
-- **Scikit-learn:** Implemented machine learning algorithms for email classification.
-- **Pandas:** Used for data manipulation and preprocessing tasks.
-- **Django:** Integrated Django framework for developing the web interface.
-- **HTML/CSS/Bootstrap:** Styled the web interface for enhanced user experience and visual appeal.
-- **Joblib:** Utilized for saving and loading trained machine learning models efficiently.
+**Accuracy: 96.5%.** The model caught 1,475 of 1,518 phishing emails and wrongly flagged 87 of 2,209 safe ones.
 
-## Usage
+The dataset contains some repeated emails. Counting only test emails that never appear in the training data, accuracy is 97.4%.
 
-1. Clone the repository: `git clone https://github.com/your-username/phishing-email-detector.git`
-2. Install dependencies: `pip install -r requirements.txt`
-3. For anything beyond local development, set the `DJANGO_SECRET_KEY` environment variable to a long random value.
-4. Run the Django development server: `python manage.py runserver`
-5. Access the web interface at `http://127.0.0.1:8000/`
+## How it works
 
-## Contributing
+1. The email is turned into numbers with TF-IDF, which gives more weight to words that are distinctive
+2. A logistic regression model, trained on about 15,000 labelled emails, classifies it
+3. The page shows the result
 
-Contributions are welcome! Please fork the repository and submit a pull request with your improvements.
+Logistic regression is fast, small and easy to explain, which suits a tool like this.
+
+## Run it
+
+```bash
+git clone https://github.com/Hafiz-shamnad/phishing_detector.git
+cd phishing_detector
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py runserver
+```
+
+Open http://localhost:8000. Emails are checked on your machine and are not saved.
+
+Outside development, set `DJANGO_SECRET_KEY` to a long random value and turn `DEBUG` off.
+
+**Run the tests:** `python manage.py test`
+
+**Retrain the model:** run `python training.py` inside `phishing_training`, then copy the two `.pkl` files into `email_checker`.
+
+## Limits
+
+- It reads only the text, not the sender, links or attachments
+- It learned from English emails, and phishing changes over time, so treat the result as a hint
 
 ## License
 
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT) - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgements
-
-- Special thanks to [Dataset Provider]([link-to-dataset](https://www.kaggle.com/)) for providing the phishing email dataset.
-- Inspired by the need for effective cybersecurity solutions in today's digital landscape.
-
+[MIT](LICENSE)

@@ -54,15 +54,14 @@
             {% csrf_token %}
             <!-- Use Bootstrap form styling -->
             <div class="form-group">
-                <label for="email"></label>
                 {{ form.as_p }}
             </div>
             <button type="submit" class="btn btn-primary btn-lg mt-3">Check Email</button>
         </form>
         {% if prediction is not None %}
-            <div class="prediction alert alert-success mt-4" role="alert">
+            <div class="prediction alert {% if prediction == 'Safe Email' %}alert-success{% else %}alert-danger{% endif %} mt-4" role="alert">
                 <h3 class="{% if prediction == 'Safe Email' %}safe{% else %}phishing{% endif %}">
-                    Prediction: {{ prediction }}
+                    {{ prediction }}
                 </h3>
             </div>
         {% endif %}

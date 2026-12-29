@@ -1,17 +1,7 @@
-import spacy
-from django.conf import settings
 from django.shortcuts import render
+
 from .forms import EmailForm
-from .predict import predict_email 
-
-# Load Spacy model
-nlp = spacy.load('en_core_web_sm')
-
-# Function to preprocess text
-def preprocess_text(text):
-    doc = nlp(text)
-    tokens = [token.lemma_.lower() for token in doc if token.is_alpha and token.text.lower() not in nlp.Defaults.stop_words]
-    return ' '.join(tokens)
+from .predict import predict_email
 
 
 def home(request):
