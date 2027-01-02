@@ -1,0 +1,112 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Paste an email to see if it is phishing, and why.">
+  <title>TrustGrid</title>
+  <link rel="icon" href="{% static 'icon.svg' %}" type="image/svg+xml">
+  <link rel="preload" href="{% static 'outfit.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+  <nav aria-label="Main">
+    <a class="logo" href="#check" aria-label="TrustGrid"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="11" cy="11" r="3.4"/><circle cx="20" cy="11" r="3.4"/><circle cx="29" cy="11" r="3.4"/><circle cx="20" cy="20" r="3.4"/><circle cx="20" cy="29" r="3.4"/><circle class="dim" cx="11" cy="20" r="2"/><circle class="dim" cx="29" cy="20" r="2"/><circle class="dim" cx="11" cy="29" r="2"/><circle class="dim" cx="29" cy="29" r="2"/></svg></a>
+    <a class="tool" href="#check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg><span>Check</span></a>
+    <a class="tool" href="#signs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 3v5c0 4.3-2.9 7.4-7 9-4.1-1.6-7-4.7-7-9v-5zM12 8v4.5M12 15.5v.01"/></svg><span>Signs</span></a>
+    <a class="tool" href="#accuracy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Accuracy</span></a>
+  </nav>
+
+  <main id="view-check">
+    <form id="form" class="start">
+      {% csrf_token %}
+      <section class="intro">
+        <h1>TrustGrid <span>Is this email phishing?</span></h1>
+        <p>See where the danger is, word by word. Your email is checked on this computer and never saved.</p>
+        <h2>Try a made-up example</h2>
+        <button type="button" class="sample" data-sample="bank"><i class="dot red"></i><b>Bank warning</b><small>“Your account will be blocked today”</small></button>
+        <button type="button" class="sample" data-sample="boss"><i class="dot orange"></i><b>Message from the boss</b><small>“Are you available right now?”</small></button>
+        <button type="button" class="sample" data-sample="order"><i class="dot green"></i><b>Order update</b><small>“Your order has been dispatched”</small></button>
+      </section>
+      <section class="paste">
+        <canvas id="backdrop" aria-hidden="true"></canvas>
+        <div class="sheet">
+          <label for="email">Paste the email</label>
+          <textarea id="email" spellcheck="false" placeholder="The text is enough. For a fuller check, paste the original with its headers, or open the .eml file."></textarea>
+          <p id="error" role="alert" hidden></p>
+          <div class="row"><button class="main">Check email</button><label class="file">Open .eml file<input type="file" id="file" accept=".eml,.txt,message/rfc822"></label></div>
+        </div>
+      </section>
+      <section class="looks">
+        <h2>What it looks at</h2>
+        <ul id="looks"></ul>
+      </section>
+    </form>
+
+    <div id="result" hidden>
+      <div class="views"><div role="tablist" aria-label="View">
+        <button role="tab" data-view="map">Heat map</button><button role="tab" data-view="text">Email text</button><button role="tab" data-view="links">Links</button><button role="tab" data-view="sender">Sender and files</button>
+      </div><button id="again" type="button">Check another</button></div>
+      <section class="left">
+        <h1><span id="verdict" aria-live="polite"></span> <span id="subject"></span></h1>
+        <h2>Risk through the email</h2>
+        <svg id="wave" role="img"></svg>
+        <div class="card">
+          <div class="head"><h2>Warning signs</h2><em id="serious"></em></div>
+          <p class="big"><b id="count"></b> <span id="count-of"></span></p>
+          <div id="bars" aria-hidden="true"></div>
+          <div id="calm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><p id="calm-note"></p></div>
+          <div class="ends" id="ends"><span>Weakest</span><span>Strongest</span></div>
+          <div class="split"><div id="stat-links"></div><div id="stat-words"></div></div>
+        </div>
+      </section>
+      <section class="stage" aria-label="Details">
+        <div id="map" role="tabpanel"><canvas id="terrain" role="img" aria-label="Heat map of the email"></canvas><span class="edge top">Start of the email</span><span class="edge end">End</span><div id="pins"></div><p id="callout" hidden></p>
+          <p class="legend" aria-hidden="true">Calm<i></i>Risky</p></div>
+        <div id="text" role="tabpanel" tabindex="0"></div>
+        <div id="links" role="tabpanel" tabindex="0"></div>
+        <div id="sender" role="tabpanel" tabindex="0"></div>
+      </section>
+      <section class="right">
+        <div class="gauges" id="gauges"></div>
+        <h2>Where the risk is</h2>
+        <ul id="areas"></ul>
+        <h2>Sender checks</h2>
+        <div class="tiles" id="auth"></div>
+      </section>
+      <section class="tactics">
+        <h2>Pressure and requests</h2><p>Where they appear, from the start of the email to the end</p>
+        <div id="grid"></div>
+      </section>
+      <section class="advice">
+        <h2>What to do</h2><p id="advice-note"></p>
+        <div id="advice"></div>
+      </section>
+    </div>
+  </main>
+
+  <main id="view-signs" class="page" hidden>
+    <h1>What it checks</h1><p class="lead">Each sign adds to the risk. A confirmed sender lowers it.</p>
+    <div class="signs">{% for area in areas %}<section class="{{ area.key }}"><h2>{{ area.name }}</h2><dl>{% for name, text in area.checks %}<dt>{{ name }}</dt><dd>{{ text }}</dd>{% endfor %}</dl></section>{% endfor %}</div>
+  </main>
+
+  <main id="view-accuracy" class="page" hidden data-caught="{{ results.caught }}" data-phishing="{{ results.phishing }}" data-false="{{ results.false_alarms }}" data-safe="{{ results.safe }}">
+    <h1>How accurate is it?</h1><p class="lead">Measured on {{ shown.total }} emails the model had not been trained on.</p>
+    <div class="matrix">
+      <div class="hit"><b>{{ shown.caught }}</b><span>phishing emails caught</span></div><div class="miss"><b>{{ results.missed }}</b><span>phishing emails missed</span></div>
+      <div class="alarm"><b>{{ results.false_alarms }}</b><span>safe emails wrongly flagged</span></div><div class="calm"><b>{{ shown.cleared }}</b><span>safe emails left alone</span></div>
+    </div>
+    <section class="odds">
+      <h2>How often is a warning right?</h2>
+      <p>It depends on how much phishing you get. Move the slider to match your inbox.</p>
+      <label for="rate">Phishing in every 100 emails: <b id="rate-now"></b></label>
+      <input type="range" id="rate" min="1" max="50" value="5">
+      <div id="people" aria-hidden="true"></div>
+      <p class="answer" aria-live="polite"><b id="right"></b> of 100 warnings would be real phishing.</p>
+    </section>
+    <p class="lead">These emails had only text, mostly older spam. The sender, link and attachment checks aren’t part of this measurement.</p>
+  </main>
+  {{ samples|json_script:"samples" }}
+  <script src="{% static 'app.js' %}"></script>
+</body>
+</html>
